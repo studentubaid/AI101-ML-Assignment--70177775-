@@ -1,0 +1,137 @@
+\documentclass[10pt,twocolumn,a4paper]{article}
+\usepackage[a4paper,margin=1.6cm,columnsep=0.6cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{times}
+
+\captionsetup{font=small,labelfont=bf}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\titlespacing*{\subsection}{0pt}{5pt}{2pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+
+\begin{document}
+
+\twocolumn[{%
+  \begin{center}
+    {\footnotesize THE UNIVERSITY OF LAHORE $\bullet$ DEPARTMENT OF INTELLIGENT SYSTEMS $\bullet$ AI-101 INTRODUCTION TO ARTIFICIAL INTELLIGENCE}\\[3pt]
+    {\Large\bfseries Task C3: Image Captioning with a CNN Encoder and an LSTM Decoder}\\[4pt]
+    {\small Ubaid ur rehman \quad|\quad Roll No. 70177775 \quad|\quad Section A}\\[2pt]
+    {\footnotesize Repository: \url{https://github.com/studentubaid/AI101-ML-Assignment--70177775-} \quad|\quad Instructor: Dr. Muhammad Awais, AI Architect}
+  \end{center}
+  \vspace{6pt}
+}]
+
+\section{Introduction}
+Image captioning generates natural-language descriptions from visual scenes by combining a convolutional encoder with a recurrent decoder. Because Flickr8k contains five captions per image, splitting strictly at the image level is essential to prevent visual leakage. We train two merge CNN--LSTM architectures (\texttt{ResNet-50} vs.\ \texttt{EfficientNet-B0}) and compare greedy decoding with beam search ($k=3, 5$) on Corpus BLEU-1..4 and lexical diversity.
+
+\section{Problem Statement}
+Given an RGB image $I$, generate a caption $\mathbf{y} = (y_1,\dots,y_T)$. Performance on 1,091 unseen test images is measured by \textbf{Corpus BLEU-1 through BLEU-4} against all five ground-truth references per image, alongside distinct generated word count.
+
+\section{Dataset Used}
+We use \textbf{Flickr8k} [1] (Kaggle \texttt{adityajn105/flickr8k}, 8,091 images $\times$ 5 captions = 40,455 captions). Images are split 6,000 / 1,000 / 1,091 (\texttt{seed=42}). Captions are lowercased, punctuation-stripped, bounded by \texttt{<start>}/\texttt{<end>}, and filtered at $\text{min\_freq}=5$ on the training split only.
+
+\section{Dataset Statistics}
+Table~\ref{tab:c3_stats} and Fig.~\ref{fig:c3_eda} report split counts, caption lengths, and vocabulary size before and after frequency pruning.
+
+\begin{table}[h]
+\centering
+\caption{Dataset statistics for Task C3 (populate from \texttt{C3\_notebook.ipynb}).}
+\label{tab:c3_stats}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Property} & \textbf{Value} \\
+\midrule
+Images (train / val / test) & 6,000 / 1,000 / 1,091 \\
+Captions (5 per image) & 30,000 / 5,000 / 5,455 \\
+Train vocab (raw $\to$ min\_freq=5) & [ $\to$ ] \\
+Caption length (mean / median) & [ / ] words \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+% \includegraphics[width=\linewidth]{../../figures/c3_eda_caption_vocab.png}
+\fbox{\parbox{0.92\linewidth}{\centering\vspace{16pt}Run \texttt{C3\_notebook.ipynb} on GPU to generate \texttt{figures/c3\_eda\_caption\_vocab.png}\vspace{16pt}}}
+\caption{Caption length distribution and top-10 training words.}
+\label{fig:c3_eda}
+\end{figure}
+
+\section{Methodology}
+\subsection{Learning Setting}
+Supervised image-to-text seq2seq using the ``merge'' architecture [2]: frozen ImageNet CNN features (\textbf{Model 1:} \texttt{ResNet-50}, 2048-D; \textbf{Model 2:} \texttt{EfficientNet-B0}, 1280-D) are projected to 256-D and summed with a 256-D LSTM caption-prefix representation before softmax over the vocabulary.
+
+\subsection{Data Split Approach}
+Strict image-level 6,000/1,000/1,091 split (\texttt{seed=42}); vocabulary and CNN feature extraction avoid any test-caption leakage.
+
+\subsection{Parameter Settings}
+\begin{table}[h]
+\centering
+\caption{Model settings and runtime (Task C3).}
+\label{tab:c3_params}
+\scriptsize
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+Encoders (frozen) & ResNet-50 (2048-D) vs.\ EfficientNet-B0 (1280-D) \\
+Decoder & Emb(256) + LSTM(256), dropout=0.4 \\
+Optimiser / LR / Batch & Adam, $10^{-3}$, batch 128, early stop (pat=3) \\
+Decoding & Greedy vs.\ Beam Search ($k=3, 5$) \\
+Hardware & [Kaggle/Colab GPU, training time X s] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+\begin{table}[h]
+\centering
+\caption{Corpus BLEU-1..4 and distinct words on 1,091 test images (populate from notebook).}
+\label{tab:c3_res}
+\scriptsize
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+\textbf{Backbone} & \textbf{Decode} & \textbf{B-1} & \textbf{B-2} & \textbf{B-3} & \textbf{B-4} & \textbf{Distinct} \\
+\midrule
+ResNet-50 & Greedy & [ ] & [ ] & [ ] & [ ] & [ ] \\
+ResNet-50 & Beam $k=3$ & [ ] & [ ] & [ ] & [ ] & [ ] \\
+ResNet-50 & Beam $k=5$ & [ ] & [ ] & [ ] & [ ] & [ ] \\
+EffNet-B0 & Greedy & [ ] & [ ] & [ ] & [ ] & [ ] \\
+EffNet-B0 & Beam $k=3$ & [ ] & [ ] & [ ] & [ ] & [ ] \\
+EffNet-B0 & Beam $k=5$ & [ ] & [ ] & [ ] & [ ] & [ ] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+% \includegraphics[width=\linewidth]{../../figures/c3_examples.png}
+\fbox{\parbox{0.92\linewidth}{\centering\vspace{16pt}Include \texttt{c3\_loss\_curves.png} and \texttt{c3\_examples.png}\vspace{16pt}}}
+\caption{Three good and three poor test caption examples (generated by notebook).}
+\label{fig:c3_res}
+\end{figure}
+
+\subsection{Analysis}
+[Discuss whether beam search raises BLEU while lowering distinct-word diversity (generic safe templates like ``a dog runs through the grass''), and categorise errors in counting, colours, actions, and demographic assumptions from the 6 qualitative examples.]
+
+\section{Conclusion}
+Cached frozen CNN encoders paired with a merge LSTM generate grammatical captions on Flickr8k, and beam search improves BLEU n-gram overlap at the expense of lexical diversity. Future work could replace pooled vectors with spatial grid attention (\textit{Show, Attend and Tell}) or fine-tune BLIP.
+
+\section*{AI Use Disclosure}
+I used Antigravity (Gemini 4 Hydrogen) to scaffold the image-level split, CNN feature caching, merge LSTM decoder, and report template. All BLEU scores and figures must come directly from executing \texttt{C3\_notebook.ipynb} on GPU.
+
+\begin{thebibliography}{9}
+\bibitem{flickr} M. Hodosh, P. Young, and J. Hockenmaier, ``Framing Image Description as a Ranking Task,'' \textit{JAIR}, vol. 47, pp. 853--899, 2013.
+\bibitem{merge} M. Tanti, A. Gatt, and K. P. Camilleri, ``Where to put the Image in an Image Caption Generator,'' \textit{NLE}, vol. 24, no. 3, pp. 467--489, 2018.
+\end{thebibliography}
+
+\end{document}

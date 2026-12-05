@@ -1,0 +1,30 @@
+# Datasets (keep data/README.md tracked)
+**/data/*
+!**/data/README.md
+
+# Model checkpoints & large artifacts (> 50 MB)
+*.pt
+*.pth
+*.h5
+*.hdf5
+*.pkl
+*.joblib
+*.onnx
+*.safetensors
+
+# Environments & Python caches
+venv/
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+*.egg-info/
+
+# LaTeX build intermediates
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.synctex.gz

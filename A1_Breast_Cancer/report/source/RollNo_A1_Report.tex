@@ -1,0 +1,146 @@
+\documentclass[10pt,twocolumn,a4paper]{article}
+\usepackage[a4paper,margin=1.6cm,columnsep=0.6cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{times}
+
+\captionsetup{font=small,labelfont=bf}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\titlespacing*{\subsection}{0pt}{5pt}{2pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+
+\begin{document}
+
+\twocolumn[{%
+  \begin{center}
+    {\footnotesize THE UNIVERSITY OF LAHORE $\bullet$ DEPARTMENT OF INTELLIGENT SYSTEMS $\bullet$ AI-101 INTRODUCTION TO ARTIFICIAL INTELLIGENCE}\\[3pt]
+    {\Large\bfseries Task A1: Breast Cancer Diagnosis from Cell-Nucleus Measurements}\\[4pt]
+    {\small Ubaid ur rehman \quad|\quad Roll No. 70177775 \quad|\quad Section A}\\[2pt]
+    {\footnotesize Repository: \url{https://github.com/studentubaid/AI101-ML-Assignment--70177775-} \quad|\quad Instructor: Dr. Muhammad Awais, AI Architect}
+  \end{center}
+  \vspace{6pt}
+}]
+
+\section{Introduction}
+Early diagnostic screening of breast masses from fine-needle aspirate (FNA) cytology is critical because a missed malignancy (false negative) delays treatment and endangers patient survival. We trained and compared six supervised binary classifiers on the Wisconsin Diagnostic Breast Cancer (WDBC) dataset using leak-free preprocessing pipelines, 5-fold stratified cross-validation, a malignant-recall threshold sweep, and a collinearity-pruning ablation. Our main finding is that a tuned RBF-kernel Support Vector Machine achieves a test ROC-AUC of $0.9960$, Malignant F1 of $0.9756$, and Malignant Recall of $0.9524$ with zero false positives.
+
+\section{Problem Statement}
+Given an input vector $\mathbf{x} \in \mathbb{R}^{30}$ encoding mean, standard error, and worst-case values of ten cell-nucleus geometric properties from a digitised FNA slide, learn a binary classifier $f : \mathbf{x} \mapsto y \in \{0,1\}$, where $y=1$ denotes \emph{Malignant} and $y=0$ denotes \emph{Benign}. Because false negatives are clinically far costlier than false alarms, success is measured primarily by \textbf{Malignant Recall}, \textbf{Malignant F1-score}, and \textbf{ROC-AUC} rather than raw accuracy alone.
+
+\section{Dataset Used}
+We use the \textbf{Breast Cancer Wisconsin (Diagnostic)} dataset [1] (UCI ML Repository ID 17; CC BY 4.0), loaded from the official \texttt{wdbc.data} file. The 30 continuous features measure radius, texture, perimeter, area, smoothness, compactness, concavity, concave points, symmetry, and fractal dimension across mean, standard error, and worst aggregations. All 569 rows are complete (zero missing values); the only preprocessing required is remapping diagnosis strings (\texttt{M} $\to 1$, \texttt{B} $\to 0$) and standardising features inside each model pipeline.
+
+\section{Dataset Statistics}
+Table~\ref{tab:a1_stats} summarises the dataset properties, and Fig.~\ref{fig:a1_eda} illustrates the class balance and the 30-feature correlation structure. Across the 30 predictors, 21 feature pairs exhibit $|r| \ge 0.90$, led by \texttt{mean\_perimeter} vs.\ \texttt{mean\_radius} ($r=0.9979$), \texttt{worst\_perimeter} vs.\ \texttt{worst\_radius} ($r=0.9937$), and \texttt{mean\_area} vs.\ \texttt{mean\_radius} ($r=0.9874$).
+
+\begin{table}[h]
+\centering
+\caption{Dataset statistics for Task A1 (WDBC).}
+\label{tab:a1_stats}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Property} & \textbf{Value} \\
+\midrule
+Samples (after cleaning) & 569 \\
+Features (numeric / cat / text) & 30 / 0 / 0 \\
+Target classes & Benign (0), Malignant (1) \\
+Class distribution & 357 Benign (62.7\%), 212 Malignant (37.3\%) \\
+Missing values (\%) & 0.0\% \\
+Train / test split (stratified) & 455 (170 M) / 114 (42 M) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{../../figures/a1_eda_class_and_corr.png}
+\caption{Class distribution and 30-feature Pearson correlation heat-map.}
+\label{fig:a1_eda}
+\end{figure}
+
+\section{Methodology}
+\subsection{Learning Setting}
+We formulate this as supervised binary classification and compare six diverse models: \textbf{Logistic Regression} (interpretable linear baseline), \textbf{SVM (RBF)} (non-linear kernel margin), \textbf{k-NN} (distance-based), \textbf{Random Forest} and \textbf{Gradient Boosting} (tree ensembles), and \textbf{MLPClassifier} (neural network). \texttt{StandardScaler} is placed inside a \texttt{scikit-learn} \texttt{Pipeline} for distance/margin/neural models so statistics are learned strictly from training folds.
+
+\subsection{Data Split Approach}
+We use a stratified 80/20 train/test split (\texttt{random\_state=42}), keeping 455 training and 114 test samples. Hyperparameters are tuned exclusively on the training split via 5-fold \texttt{StratifiedKFold} \texttt{GridSearchCV} optimising ROC-AUC; the test set is evaluated once.
+
+\subsection{Parameter Settings}
+Table~\ref{tab:a1_params} lists the hyperparameter search spaces and cross-validated selections.
+
+\begin{table}[h]
+\centering
+\caption{Hyperparameter search space, selected values, and 5-fold CV ROC-AUC (mean $\pm$ std).}
+\label{tab:a1_params}
+\scriptsize
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Model} & \textbf{Search space} & \textbf{Selected} & \textbf{CV ROC-AUC} \\
+\midrule
+LogReg & $C \in \{0.01,0.1,1,10,50\}$ & $C=1.0$ & $0.9958\pm0.0047$ \\
+SVM (RBF) & $C\in\{0.1..50\}, \gamma\in\{\text{sc},.01,.001\}$ & $C=10, \gamma=0.01$ & $0.9954\pm0.0053$ \\
+k-NN & $k\in\{3..11\}, \text{weights}$ & $k=11$, dist & $0.9892\pm0.0109$ \\
+RF & $\text{trees}\in\{100,250\}, \text{depth}$ & $250$, depth=10 & $0.9890\pm0.0068$ \\
+GB & $\text{trees}\in\{100,200\}, \text{lr}, \text{depth}$ & lr=0.1, d=2 & $0.9933\pm0.0054$ \\
+MLP & $\text{hid}\in\{(64),(64,32)\}, \alpha$ & (64,32), .0001 & $0.9622\pm0.0269$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+Table~\ref{tab:a1_results} reports test-set metrics for all six tuned models, and Fig.~\ref{fig:a1_results} shows the ROC curves alongside the confusion matrix of the top model, \textbf{SVM (RBF)} (TN=72, FP=0, FN=2, TP=40 at $t=0.50$).
+
+\begin{table}[h]
+\centering
+\caption{Test-set results ($N=114$, Malignant = positive). Best in bold.}
+\label{tab:a1_results}
+\scriptsize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Model} & \textbf{Acc} & \textbf{Prec (M)} & \textbf{Rec (M)} & \textbf{F1 (M)} & \textbf{AUC} \\
+\midrule
+\textbf{SVM (RBF)} & \textbf{0.9825} & \textbf{1.0000} & \textbf{0.9524} & \textbf{0.9756} & \textbf{0.9960} \\
+Random Forest & 0.9737 & \textbf{1.0000} & 0.9286 & 0.9630 & 0.9929 \\
+LogReg & 0.9649 & 0.9750 & 0.9286 & 0.9512 & \textbf{0.9960} \\
+Grad. Boost & 0.9649 & \textbf{1.0000} & 0.9048 & 0.9500 & 0.9934 \\
+k-NN & 0.9474 & 0.9737 & 0.8810 & 0.9250 & 0.9823 \\
+MLP & 0.8596 & 0.9643 & 0.6429 & 0.7714 & 0.9778 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{../../figures/a1_results_roc_cm.png}
+\caption{Test ROC curves (left) and SVM (RBF) confusion matrix at $t=0.50$ (right).}
+\label{fig:a1_results}
+\end{figure}
+
+\subsection{Analysis}
+\textbf{Best model \& why accuracy misleads:} \textbf{SVM (RBF)} achieves the highest F1 ($0.9756$), Recall ($0.9524$), and tied-highest ROC-AUC ($0.9960$). Accuracy alone is misleading because benign cases form 62.7\% of the data and accuracy weights false positives and false negatives equally; in cancer screening, a model with high accuracy (e.g.\ MLP at 85.96\%) can still miss over a third of malignancies (Recall = $0.6429$).
+
+\textbf{Threshold study:} On SVM (RBF), the default threshold $t=0.50$ already attains Recall $=0.9524$ (2 FN, 0 FP) with Precision $=1.0000$. Even raising $t$ to $0.575$ preserves Recall $=0.9524$ at zero precision cost ($1.0000 \to 1.0000$). Lowering $t$ further pushes false negatives down towards 0 at the expense of adding false positives (reducing precision).
+
+\textbf{Feature importance \& correlation pruning:} Logistic Regression coefficients highlight \texttt{worst\_texture} ($1.434$), \texttt{se\_radius} ($1.233$), and \texttt{worst\_symmetry} ($1.061$), while Random Forest ranks \texttt{worst\_area} ($0.151$) and \texttt{worst\_concave\_points} ($0.127$) highest. Dropping 10 redundant features with $|r|>0.90$ (computed on training data only, leaving 20) kept SVM (RBF) F1 unchanged ($0.9756 \to 0.9756$), improved Logistic Regression F1 ($0.9512 \to 0.9630$), and slightly reduced Random Forest F1 ($0.9630 \to 0.9136$) because trees benefit from redundant split candidates. Limitations include the modest sample size ($N=569$) from a single clinical cohort.
+
+\section{Conclusion}
+Standardised SVM (RBF) and Logistic Regression provide near-perfect separation on WDBC, with SVM (RBF) achieving 95.24\% malignant recall and 100\% precision on the test split. Dropping highly correlated geometric measurements simplifies linear models without hurting ROC-AUC. Future work should validate calibrated probabilities on external multi-centre cohorts.
+
+\section*{AI Use Disclosure}
+I used Antigravity (Gemini 4 Hydrogen) for structuring the notebook cells, plotting templates, and drafting this report. All code was executed locally in Python on \texttt{wdbc.data}, and every number in Tables~1--3 and Section~6 was verified directly against the saved notebook outputs. I take full responsibility for this work.
+
+\begin{thebibliography}{9}
+\bibitem{wdbc} W. H. Wolberg, W. N. Street, and O. L. Mangasarian, ``Breast Cancer Wisconsin (Diagnostic),'' UCI Machine Learning Repository, 1995. \url{https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic}
+\bibitem{sklearn} F. Pedregosa et al., ``Scikit-learn: Machine learning in Python,'' \textit{JMLR}, vol. 12, pp. 2825--2830, 2011.
+\end{thebibliography}
+
+\end{document}

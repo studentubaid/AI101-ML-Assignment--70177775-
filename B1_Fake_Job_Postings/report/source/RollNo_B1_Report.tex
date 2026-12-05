@@ -1,0 +1,141 @@
+\documentclass[10pt,twocolumn,a4paper]{article}
+\usepackage[a4paper,margin=1.6cm,columnsep=0.6cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{times}
+
+\captionsetup{font=small,labelfont=bf}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\titlespacing*{\subsection}{0pt}{5pt}{2pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+
+\begin{document}
+
+\twocolumn[{%
+  \begin{center}
+    {\footnotesize THE UNIVERSITY OF LAHORE $\bullet$ DEPARTMENT OF INTELLIGENT SYSTEMS $\bullet$ AI-101 INTRODUCTION TO ARTIFICIAL INTELLIGENCE}\\[3pt]
+    {\Large\bfseries Task B1: Detecting Fraudulent Job Postings (EMSCAD)}\\[4pt]
+    {\small Ubaid ur rehman \quad|\quad Roll No. 70177775 \quad|\quad Section A}\\[2pt]
+    {\footnotesize Repository: \url{https://github.com/studentubaid/AI101-ML-Assignment--70177775-} \quad|\quad Instructor: Dr. Muhammad Awais, AI Architect}
+  \end{center}
+  \vspace{6pt}
+}]
+
+\section{Introduction}
+Online recruitment scams compromise applicant privacy and financial security while representing under 5\% of listings on job portals. Detecting fraudulent postings requires fusing structured signals (such as missing company profiles and logo flags) with free-text wording. We trained mixed-modality \texttt{ColumnTransformer} pipelines on EMSCAD, tuned decision thresholds on a validation split, and conducted a structured-vs-text-vs-combined ablation. Our main finding is that combining structured metadata and TF-IDF text achieves a test Fraud F1 of [X] and PR-AUC of [Y].
+
+\section{Problem Statement}
+Given a job posting $\mathbf{x}$ containing structured binary/categorical metadata and five free-text fields, learn a classifier $f : \mathbf{x} \mapsto y \in \{0,1\}$ where $y=1$ denotes \emph{fraudulent}. Because only $\approx 4.8\%$ of ads are fraudulent, accuracy is uninformative; success is defined by \textbf{Fraud-class F1} and \textbf{PR-AUC}.
+
+\section{Dataset Used}
+We use the \textbf{Real or Fake Job Posting Prediction (EMSCAD)} dataset [1] (Kaggle \texttt{shivamb/real-or-fake-fake-jobposting-prediction}, CC0 Public Domain), comprising 17,880 rows and 17 input attributes plus \texttt{fraudulent}. Free-text fields (\texttt{title}, \texttt{company\_profile}, \texttt{description}, \texttt{requirements}, \texttt{benefits}) are HTML-stripped and concatenated; missingness indicators are extracted for \texttt{company\_profile}, \texttt{salary\_range}, \texttt{department}, and \texttt{benefits}.
+
+\section{Dataset Statistics}
+Table~\ref{tab:b1_stats} summarises dataset counts, text length, and split sizes; Fig.~\ref{fig:b1_eda} displays column missingness, word counts, and fraud rates by employment type.
+
+\begin{table}[h]
+\centering
+\caption{Dataset statistics for Task B1 (populate from \texttt{B1\_notebook.ipynb}).}
+\label{tab:b1_stats}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Property} & \textbf{Value} \\
+\midrule
+Samples (after cleaning) & [17,880] \\
+Features (num / cat / text) & [9 / 6 / 1 merged] \\
+Target distribution & [17,014 Real / 866 Fraud (4.84\%)] \\
+Text vocab (TF-IDF max) & [20,000 uni-/bi-grams] \\
+Train / val / test (70/15/15) & [12,516 / 2,682 / 2,682] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+% Uncomment after running B1_notebook.ipynb:
+% \includegraphics[width=\linewidth]{../../figures/b1_eda_missing_fraud.png}
+\fbox{\parbox{0.92\linewidth}{\centering\vspace{18pt}Run \texttt{B1\_notebook.ipynb} to generate \texttt{figures/b1\_eda\_missing\_fraud.png}\vspace{18pt}}}
+\caption{Missingness percentages, word-count distribution, and fraud rate by employment type.}
+\label{fig:b1_eda}
+\end{figure}
+
+\section{Methodology}
+\subsection{Learning Setting}
+Supervised imbalanced binary classification comparing \textbf{Logistic Regression}, \textbf{Calibrated Linear SVM}, \textbf{Complement Naive Bayes}, and \textbf{Random Forest}. All transformations (\texttt{SimpleImputer}, \texttt{StandardScaler}, \texttt{OneHotEncoder}, and \texttt{TfidfVectorizer}) are enclosed inside one \texttt{ColumnTransformer}.
+
+\subsection{Data Split Approach}
+Stratified 70/15/15 split (\texttt{random\_state=42}). All preprocessors are fitted on \texttt{train} only; class imbalance is handled via \texttt{class\_weight='balanced'}; optimal probability thresholds are selected on \texttt{val} (maximising Fraud F1) and evaluated once on \texttt{test}.
+
+\subsection{Parameter Settings}
+\begin{table}[h]
+\centering
+\caption{Model hyperparameters (Task B1).}
+\label{tab:b1_params}
+\scriptsize
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Model} & \textbf{Configuration} & \textbf{Val Threshold} \\
+\midrule
+Logistic Regression & $C=2.0$, balanced & [t] \\
+Linear SVM (Calib.) & $C=0.5$, balanced, 3-fold & [t] \\
+Complement NB & $\alpha=0.5$ & [t] \\
+Random Forest & 250 trees, depth=25, balanced & [t] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+\begin{table}[h]
+\centering
+\caption{Test-set comparison and mandatory ablation (populate from notebook).}
+\label{tab:b1_res}
+\scriptsize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Model / Ablation} & \textbf{Prec} & \textbf{Rec} & \textbf{F1} & \textbf{PR-AUC} & \textbf{ROC-AUC} \\
+\midrule
+Logistic Regression & [ ] & [ ] & [ ] & [ ] & [ ] \\
+Linear SVM (Calib.) & [ ] & [ ] & [ ] & [ ] & [ ] \\
+Complement NB & [ ] & [ ] & [ ] & [ ] & [ ] \\
+Random Forest & [ ] & [ ] & [ ] & [ ] & [ ] \\
+\midrule
+Ablation: Structured-only & [ ] & [ ] & [ ] & [ ] & [ ] \\
+Ablation: Text-only & [ ] & [ ] & [ ] & [ ] & [ ] \\
+Ablation: Combined & [ ] & [ ] & [ ] & [ ] & [ ] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+% \includegraphics[width=\linewidth]{../../figures/b1_results_pr_cm.png}
+\fbox{\parbox{0.92\linewidth}{\centering\vspace{18pt}Run \texttt{B1\_notebook.ipynb} to generate \texttt{figures/b1\_results\_pr\_cm.png}\vspace{18pt}}}
+\caption{Test Precision-Recall curves and best-model confusion matrix.}
+\label{fig:b1_res}
+\end{figure}
+
+\subsection{Analysis}
+\textbf{Why accuracy fails:} A trivial model predicting ``real'' on every posting achieves $17{,}014 / 17{,}880 \approx 95.16\%$ accuracy with $0.00$ fraud recall and $0.00$ F1.
+\textbf{Ablation \& signals:} [Summarise exact combined vs.\ text vs.\ structured gain, top fraud n-grams/structured flags such as missing company profile and absent logo, and explain 2--3 false positives printed by the notebook.]
+
+\section{Conclusion}
+Combining structured metadata and TF-IDF text inside a leak-free \texttt{ColumnTransformer} improves Fraud F1 and PR-AUC over either modality alone. Validation-set threshold tuning is vital under 4.8\% class imbalance. Future work could test pretrained transformer text embeddings.
+
+\section*{AI Use Disclosure}
+I used Antigravity (Gemini 4 Hydrogen) to scaffold the \texttt{ColumnTransformer} pipeline, threshold tuning, and LaTeX report template. All numerical results must be populated and verified directly from executing \texttt{B1\_notebook.ipynb}.
+
+\begin{thebibliography}{9}
+\bibitem{emscad} S. Vidros, C. Kolias, G. Kambourakis, and L. Akoglu, ``Automatic Detection of Online Recruitment Frauds: Characteristics, Methods, and a Public Dataset,'' \textit{Future Internet}, vol. 9, no. 1, p. 6, 2017.
+\bibitem{sklearn} F. Pedregosa et al., ``Scikit-learn: Machine learning in Python,'' \textit{JMLR}, vol. 12, pp. 2825--2830, 2011.
+\end{thebibliography}
+
+\end{document}

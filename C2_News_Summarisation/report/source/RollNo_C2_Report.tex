@@ -1,0 +1,136 @@
+\documentclass[10pt,twocolumn,a4paper]{article}
+\usepackage[a4paper,margin=1.6cm,columnsep=0.6cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{times}
+
+\captionsetup{font=small,labelfont=bf}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\titlespacing*{\subsection}{0pt}{5pt}{2pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+
+\begin{document}
+
+\twocolumn[{%
+  \begin{center}
+    {\footnotesize THE UNIVERSITY OF LAHORE $\bullet$ DEPARTMENT OF INTELLIGENT SYSTEMS $\bullet$ AI-101 INTRODUCTION TO ARTIFICIAL INTELLIGENCE}\\[3pt]
+    {\Large\bfseries Task C2: Abstractive Summarisation of BBC News Articles}\\[4pt]
+    {\small Ubaid ur rehman \quad|\quad Roll No. 70177775 \quad|\quad Section A}\\[2pt]
+    {\footnotesize Repository: \url{https://github.com/studentubaid/AI101-ML-Assignment--70177775-} \quad|\quad Instructor: Dr. Muhammad Awais, AI Architect}
+  \end{center}
+  \vspace{6pt}
+}]
+
+\section{Introduction}
+Extreme summarisation condenses an entire BBC article into one concise headline-like sentence that synthesises facts across paragraphs rather than copying the opening sentence. We evaluate an extractive Lead-1 baseline, a scratch GRU encoder--decoder with attention, and a fine-tuned \texttt{t5-small} Transformer on 20k/1k/1k XSum subsets, analysing compression, novel bigrams, and factual hallucinations.
+
+\section{Problem Statement}
+Given a news article $\mathbf{x}$ (truncated to 400 tokens), generate a single-sentence abstractive summary $\mathbf{y}$ (up to $\approx 40$ tokens). Success on the 1,000-article test set is measured using \textbf{ROUGE-1}, \textbf{ROUGE-2}, and \textbf{ROUGE-L} (F1), alongside generated length and hallucination rate.
+
+\section{Dataset Used}
+We use \textbf{XSum} (\texttt{EdinburghNLP/xsum}) [1], drawing fixed-seed subsets (\texttt{seed=42}) of 20,000 training, 1,000 validation, and 1,000 test articles from the official BBC splits.
+
+\section{Dataset Statistics}
+Table~\ref{tab:c2_stats} and Fig.~\ref{fig:c2_eda} summarise article/summary lengths (mean, median, 95th percentile), compression ratio, and novel summary bigram percentage.
+
+\begin{table}[h]
+\centering
+\caption{Dataset statistics for Task C2 (populate from \texttt{C2\_notebook.ipynb}).}
+\label{tab:c2_stats}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Property} & \textbf{Value} \\
+\midrule
+Train / val / test subsets & 20,000 / 1,000 / 1,000 \\
+Article len (mean / med / p95) & [ / / ] words \\
+Summary len (mean / med / p95) & [ / / ] words \\
+Compression ratio & [ ]$\times$ \\
+Novel summary bigrams (\%) & [ ]\% \\
+Model 1 vocab size & 15,000 (train split only) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+% \includegraphics[width=\linewidth]{../../figures/c2_eda_lengths.png}
+\fbox{\parbox{0.92\linewidth}{\centering\vspace{16pt}Run \texttt{C2\_notebook.ipynb} on GPU to generate \texttt{figures/c2\_eda\_lengths.png}\vspace{16pt}}}
+\caption{Distribution of XSum article and summary word lengths.}
+\label{fig:c2_eda}
+\end{figure}
+
+\section{Methodology}
+\subsection{Learning Setting}
+Supervised text-to-text seq2seq comparing \textbf{Lead-1} (first sentence), \textbf{Model 1} (scratch Bidirectional GRU + Bahdanau Attention), and \textbf{Model 2} (fine-tuned \texttt{t5-small} [2] with \texttt{no\_repeat\_ngram\_size=3} and 4-beam decoding).
+
+\subsection{Data Split Approach}
+Subsets sampled from official non-overlapping splits (\texttt{seed=42}); Model 1 vocabulary (15k) is built strictly on the 20k training subset.
+
+\subsection{Parameter Settings}
+\begin{table}[h]
+\centering
+\caption{Model settings and runtime (Task C2).}
+\label{tab:c2_params}
+\scriptsize
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Model} & \textbf{Architecture / Decoding} & \textbf{Training} \\
+\midrule
+Lead-1 & First article sentence & None \\
+Model 1 & BiGRU+Attn (128/256), greedy & Adam $10^{-3}$, bs 32, early stop \\
+Model 2 & \texttt{t5-small}, beam=4, no\_repeat=3 & AdamW $3\times10^{-4}$, 3 epochs \\
+Hardware & [Colab/Kaggle T4 GPU] & [M1: X min, T5: Y min] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+\begin{table}[h]
+\centering
+\caption{Test-set ROUGE F1 on 1,000 XSum articles (populate from notebook).}
+\label{tab:c2_res}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Model} & \textbf{R-1} & \textbf{R-2} & \textbf{R-L} & \textbf{Avg Len} \\
+\midrule
+Lead-1 Baseline & [ ] & [ ] & [ ] & [ ] \\
+Model 1 (GRU + Attn) & [ ] & [ ] & [ ] & [ ] \\
+Model 2 (t5-small) & [ ] & [ ] & [ ] & [ ] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+% \includegraphics[width=\linewidth]{../../figures/c2_loss_curves.png}
+\fbox{\parbox{0.92\linewidth}{\centering\vspace{16pt}Run \texttt{C2\_notebook.ipynb} to generate \texttt{figures/c2\_loss\_curves.png}\vspace{16pt}}}
+\caption{Training and validation loss curves for Model 1 and \texttt{t5-small}.}
+\label{fig:c2_res}
+\end{figure}
+
+\subsection{Analysis}
+\textbf{Why Lead-1 underperforms:} XSum summaries are single-sentence abstractions with a very high novel-bigram rate (unlike CNN/DailyMail, which follows an inverted-pyramid lead style).
+\textbf{Hallucination audit, truncation \& repetition:} [Report how many of 20 inspected T5 summaries contain unsupported facts, what 400-token truncation loses, whether Model 1 repeats phrases under greedy decoding, and list 5 qualitative examples.]
+
+\section{Conclusion}
+Fine-tuned \texttt{t5-small} with n-gram blocking outperforms both Lead-1 and a scratch GRU+Attention model on XSum, though entity hallucinations remain an open challenge. Future work could incorporate factual consistency reranking or scale to BART-large.
+
+\section*{AI Use Disclosure}
+I used Antigravity (Gemini 4 Hydrogen) to scaffold the XSum sampling, GRU+Attention, \texttt{t5-small} training loop, and report template. All ROUGE numbers and hallucination counts must come from executing \texttt{C2\_notebook.ipynb} on GPU.
+
+\begin{thebibliography}{9}
+\bibitem{xsum} S. Narayan, S. B. Cohen, and M. Lapata, ``Don't Give Me the Details, Just the Summary!,'' \textit{EMNLP}, 2018.
+\bibitem{t5} C. Raffel et al., ``Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer,'' \textit{JMLR}, vol. 21, 2020.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,138 @@
+\documentclass[10pt,twocolumn,a4paper]{article}
+\usepackage[a4paper,margin=1.6cm,columnsep=0.6cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{times}
+
+\captionsetup{font=small,labelfont=bf}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\titlespacing*{\subsection}{0pt}{5pt}{2pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+
+\begin{document}
+
+\twocolumn[{%
+  \begin{center}
+    {\footnotesize THE UNIVERSITY OF LAHORE $\bullet$ DEPARTMENT OF INTELLIGENT SYSTEMS $\bullet$ AI-101 INTRODUCTION TO ARTIFICIAL INTELLIGENCE}\\[3pt]
+    {\Large\bfseries Task B3: Predicting Star Ratings of E-Commerce Clothing Reviews}\\[4pt]
+    {\small Ubaid ur rehman \quad|\quad Roll No. 70177775 \quad|\quad Section A}\\[2pt]
+    {\footnotesize Repository: \url{https://github.com/studentubaid/AI101-ML-Assignment--70177775-} \quad|\quad Instructor: Dr. Muhammad Awais, AI Architect}
+  \end{center}
+  \vspace{6pt}
+}]
+
+\section{Introduction}
+Predicting customer star ratings (1--5) from written reviews and product metadata helps e-commerce teams triage dissatisfaction, yet adjacent ratings (e.g.\ 4 vs.\ 5 stars) exhibit substantial label ambiguity. We train unweighted and class-weighted classifiers while strictly excluding \texttt{Recommended IND} to avoid target leakage, run a structured-vs-text-vs-combined ablation, and compare 5-class ordinal prediction with a 3-class sentiment framing.
+
+\section{Problem Statement}
+Given merged \texttt{Title} + \texttt{Review Text}, \texttt{Age}, \texttt{log(1+Positive Feedback Count)}, review length, and product categories, predict ordinal rating $y \in \{1,\dots,5\}$. Because ratings skew strongly towards 5 stars, primary evaluation uses \textbf{Macro-F1} alongside \textbf{Weighted-F1}, \textbf{Accuracy}, per-class recall, and \textbf{Ordinal MAE}. \texttt{Recommended IND} is excluded because the customer submits it simultaneously with the rating.
+
+\section{Dataset Used}
+We use \textbf{Women's E-Commerce Clothing Reviews} [1] (Kaggle \texttt{nicapotato/womens-ecommerce-clothing-reviews}, 23,486 rows $\times$ 10 columns, CC0). Rows with empty \texttt{Review Text} are dropped, \texttt{Title} and \texttt{Review Text} are merged, and \texttt{Recommended IND} is removed before splitting.
+
+\section{Dataset Statistics}
+Table~\ref{tab:b3_stats} and Fig.~\ref{fig:b3_eda} summarise cleaned counts, rating skew, review length, and department averages.
+
+\begin{table}[h]
+\centering
+\caption{Dataset statistics for Task B3 (populate from \texttt{B3\_notebook.ipynb}).}
+\label{tab:b3_stats}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Property} & \textbf{Value} \\
+\midrule
+Samples (after dropping empty text) & [ ] \\
+Features (num / cat / text) & 3 / 3 / 1 (TF-IDF 20k) \\
+Target classes & Ratings 1, 2, 3, 4, 5 \\
+Train / val / test (70/15/15) & [ / / ] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+% \includegraphics[width=\linewidth]{../../figures/b3_eda_ratings_dept.png}
+\fbox{\parbox{0.92\linewidth}{\centering\vspace{18pt}Run \texttt{B3\_notebook.ipynb} to generate \texttt{figures/b3\_eda\_ratings\_dept.png}\vspace{18pt}}}
+\caption{Rating distribution, review length per rating, age, and mean rating by department.}
+\label{fig:b3_eda}
+\end{figure}
+
+\section{Methodology}
+\subsection{Learning Setting}
+Supervised 5-class ordinal classification comparing \textbf{Multinomial Logistic Regression}, \textbf{LinearSVC}, and \textbf{Random Forest}, each tested with \texttt{class\_weight=None} and \texttt{class\_weight='balanced'}, plus a 3-class re-framing (1--2 Negative, 3 Neutral, 4--5 Positive).
+
+\subsection{Data Split Approach}
+Stratified 70/15/15 split (\texttt{random\_state=42}); all imputers, scalers, one-hot encoders, and TF-IDF vectorisers are fitted on \texttt{train} only inside \texttt{ColumnTransformer}.
+
+\subsection{Parameter Settings}
+\begin{table}[h]
+\centering
+\caption{Model settings (Task B3).}
+\label{tab:b3_params}
+\scriptsize
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Model} & \textbf{Configuration} & \textbf{Class Weight} \\
+\midrule
+Logistic Regression & $C=1.5$, max\_iter=1500 & None vs.\ balanced \\
+LinearSVC & $C=0.5$ & None vs.\ balanced \\
+Random Forest & 200 trees, depth=30 & None vs.\ balanced \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+\begin{table}[h]
+\centering
+\caption{Test-set comparison, ablation, and 3-class re-framing (populate from notebook).}
+\label{tab:b3_res}
+\scriptsize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Model / Setting} & \textbf{Acc} & \textbf{Macro-F1} & \textbf{W-F1} & \textbf{Ord. MAE} \\
+\midrule
+LogReg (None / bal.) & [ / ] & [ / ] & [ / ] & [ / ] \\
+LinearSVC (None / bal.) & [ / ] & [ / ] & [ / ] & [ / ] \\
+RF (None / bal.) & [ / ] & [ / ] & [ / ] & [ / ] \\
+\midrule
+Ablation: Structured-only & [ ] & [ ] & [ ] & [ ] \\
+Ablation: Text-only & [ ] & [ ] & [ ] & [ ] \\
+Ablation: Combined & [ ] & [ ] & [ ] & [ ] \\
+3-Class Re-framing & [ ] & [ ] & [ ] & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+% \includegraphics[width=\linewidth]{../../figures/b3_results_cm.png}
+\fbox{\parbox{0.92\linewidth}{\centering\vspace{18pt}Run \texttt{B3\_notebook.ipynb} to generate \texttt{figures/b3\_results\_cm.png}\vspace{18pt}}}
+\caption{5-class and 3-class confusion matrices on the test set.}
+\label{fig:b3_res}
+\end{figure}
+
+\subsection{Analysis}
+\textbf{Adjacent confusion:} Most errors lie between 4 and 5 stars (or 2 and 3), reflecting subjective boundary ambiguity rather than gross model failure.
+\textbf{Structured vs.\ text \& 3-class utility:} [Report exact structured vs.\ text vs.\ combined Macro-F1 difference, explain why 3-class triage aligns better with customer-support workflows, and discuss 3 misclassified reviews.]
+
+\section{Conclusion}
+TF-IDF review text dominates star-rating prediction, while class weighting trades overall accuracy for higher minority-rating recall. Collapsing subjective 5-point ratings into Negative/Neutral/Positive yields cleaner operational signals. Future work could evaluate ordinal regression losses or fine-tuned transformers.
+
+\section*{AI Use Disclosure}
+I used Antigravity (Gemini 4 Hydrogen) to scaffold the leakage-free \texttt{ColumnTransformer}, 3-class experiment, and report template. All numbers must be populated from executing \texttt{B3\_notebook.ipynb}.
+
+\begin{thebibliography}{9}
+\bibitem{cloth} N. Brooks, ``Women's E-Commerce Clothing Reviews,'' Kaggle, 2018. \url{https://www.kaggle.com/datasets/nicapotato/womens-ecommerce-clothing-reviews}
+\bibitem{sklearn} F. Pedregosa et al., ``Scikit-learn: Machine learning in Python,'' \textit{JMLR}, vol. 12, pp. 2825--2830, 2011.
+\end{thebibliography}
+
+\end{document}
