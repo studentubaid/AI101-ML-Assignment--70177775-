@@ -21,23 +21,23 @@
 ### Pool A — Numerical Data
 | Task ID | Task Name | Notebook | Report (Source) | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **A1** *(Graded)* | Breast Cancer Diagnosis | [A1_notebook.ipynb](A1_Breast_Cancer/A1_notebook.ipynb) | [A1 Report TeX](A1_Breast_Cancer/report/source/RollNo_A1_Report.tex) | Executed locally |
-| **A2** *(Bonus)* | Concrete Compressive Strength | [A2_notebook.ipynb](A2_Concrete_Strength/A2_notebook.ipynb) | [A2 Report TeX](A2_Concrete_Strength/report/source/RollNo_A2_Report.tex) | Executed locally |
-| **A3** *(Bonus)* | Dry Bean Variety Recognition | [A3_notebook.ipynb](A3_Dry_Bean/A3_notebook.ipynb) | [A3 Report TeX](A3_Dry_Bean/report/source/RollNo_A3_Report.tex) | Executed locally |
+| **A1** *(Graded)* | Breast Cancer Diagnosis | [A1_notebook.ipynb](A1_Breast_Cancer/A1_notebook.ipynb) | [A1 Report TeX](A1_Breast_Cancer/report/source/70177775_A1_Report.tex) | Executed locally |
+| **A2** *(Bonus)* | Concrete Compressive Strength | [A2_notebook.ipynb](A2_Concrete_Strength/A2_notebook.ipynb) | [A2 Report TeX](A2_Concrete_Strength/report/source/70177775_A2_Report.tex) | Executed locally |
+| **A3** *(Bonus)* | Dry Bean Variety Recognition | [A3_notebook.ipynb](A3_Dry_Bean/A3_notebook.ipynb) | [A3 Report TeX](A3_Dry_Bean/report/source/70177775_A3_Report.tex) | Executed locally |
 
 ### Pool B — Mixed (Numerical + Text) Data
 | Task ID | Task Name | Notebook | Report (Source) | Compute Note |
 | :--- | :--- | :--- | :--- | :--- |
-| **B1** *(Graded)* | Fraudulent Job Postings (EMSCAD) | [B1_notebook.ipynb](B1_Fake_Job_Postings/B1_notebook.ipynb) | [B1 Report TeX](B1_Fake_Job_Postings/report/source/RollNo_B1_Report.tex) | Requires Kaggle dataset download / Kaggle Notebook |
-| **B2** *(Bonus)* | Wine Critic-Score Prediction | [B2_notebook.ipynb](B2_Wine_Reviews/B2_notebook.ipynb) | [B2 Report TeX](B2_Wine_Reviews/report/source/RollNo_B2_Report.tex) | Requires Kaggle dataset download / Kaggle Notebook |
-| **B3** *(Bonus)* | Clothing Review Star Ratings | [B3_notebook.ipynb](B3_Clothing_Reviews/B3_notebook.ipynb) | [B3 Report TeX](B3_Clothing_Reviews/report/source/RollNo_B3_Report.tex) | Requires Kaggle dataset download / Kaggle Notebook |
+| **B1** *(Graded)* | Fraudulent Job Postings (EMSCAD) | [B1_notebook.ipynb](B1_Fake_Job_Postings/B1_notebook.ipynb) | [B1 Report TeX](B1_Fake_Job_Postings/report/source/70177775_B1_Report.tex) | Requires Kaggle dataset download / Kaggle Notebook |
+| **B2** *(Bonus)* | Wine Critic-Score Prediction | [B2_notebook.ipynb](B2_Wine_Reviews/B2_notebook.ipynb) | [B2 Report TeX](B2_Wine_Reviews/report/source/70177775_B2_Report.tex) | Requires Kaggle dataset download / Kaggle Notebook |
+| **B3** *(Bonus)* | Clothing Review Star Ratings | [B3_notebook.ipynb](B3_Clothing_Reviews/B3_notebook.ipynb) | [B3 Report TeX](B3_Clothing_Reviews/report/source/70177775_B3_Report.tex) | Requires Kaggle dataset download / Kaggle Notebook |
 
 ### Pool C — Unstructured Sequence-to-Sequence
 | Task ID | Task Name | Notebook | Report (Source) | Compute Note |
 | :--- | :--- | :--- | :--- | :--- |
-| **C1** *(Bonus)* | English → Urdu Neural Machine Translation | [C1_notebook.ipynb](C1_English_Urdu_NMT/C1_notebook.ipynb) | [C1 Report TeX](C1_English_Urdu_NMT/report/source/RollNo_C1_Report.tex) | Run on Google Colab / Kaggle T4 GPU |
-| **C2** *(Graded)* | Abstractive News Summarisation (XSum) | [C2_notebook.ipynb](C2_News_Summarisation/C2_notebook.ipynb) | [C2 Report TeX](C2_News_Summarisation/report/source/RollNo_C2_Report.tex) | Run on Google Colab / Kaggle T4 GPU |
-| **C3** *(Bonus)* | Image Captioning (Flickr8k) | [C3_notebook.ipynb](C3_Image_Captioning/C3_notebook.ipynb) | [C3 Report TeX](C3_Image_Captioning/report/source/RollNo_C3_Report.tex) | Run on Google Colab / Kaggle T4 GPU |
+| **C1** *(Bonus)* | English → Urdu Neural Machine Translation | [C1_notebook.ipynb](C1_English_Urdu_NMT/C1_notebook.ipynb) | [C1 Report TeX](C1_English_Urdu_NMT/report/source/70177775_C1_Report.tex) | Run on Google Colab / Kaggle T4 GPU |
+| **C2** *(Graded)* | Abstractive News Summarisation (XSum) | [C2_notebook.ipynb](C2_News_Summarisation/C2_notebook.ipynb) | [C2 Report TeX](C2_News_Summarisation/report/source/70177775_C2_Report.tex) | Run on Google Colab / Kaggle T4 GPU |
+| **C3** *(Bonus)* | Image Captioning (Flickr8k) | [C3_notebook.ipynb](C3_Image_Captioning/C3_notebook.ipynb) | [C3 Report TeX](C3_Image_Captioning/report/source/70177775_C3_Report.tex) | Run on Google Colab / Kaggle T4 GPU |
 
 ---
 
